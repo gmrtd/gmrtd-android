@@ -6,6 +6,7 @@
   "packages": {
     ".": {
       "package-name": "gmrtd-android",
+      "initial-version": "0.1.0",
       "extra-files": [
         "gradle.properties"
       ]
