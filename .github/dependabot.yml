@@ -1,0 +1,25 @@
+# Keeps the commit-pinned GitHub Actions and the Gradle dependencies current. The embedded gmrtd
+# release (gmrtdCoreVersion in gradle.properties) is bumped by gmrtd-release-tracking instead.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # Conventional-commit PR titles, which pr-title.yml requires.
+    commit-message:
+      prefix: ci
+    groups:
+      github-actions:
+        patterns: ["*"]
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+    groups:
+      gradle:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "gmrtd-release:gmrtd"

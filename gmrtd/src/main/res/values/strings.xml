@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MrtdReadStatus.displayMessage. Override or translate these in your app like your own strings. -->
+    <string name="gmrtd_status_connecting">Connecting…</string>
+    <string name="gmrtd_status_reading_card_access">Reading card access settings…</string>
+    <string name="gmrtd_status_pace">Authenticating (PACE)…</string>
+    <string name="gmrtd_status_bac">Authenticating (BAC)…</string>
+    <string name="gmrtd_status_reading_dir">Reading document directory…</string>
+    <string name="gmrtd_status_reading_security_object">Reading security object…</string>
+    <string name="gmrtd_status_reading_common_data">Reading document details…</string>
+    <string name="gmrtd_status_reading_identity">Reading identity data…</string>
+    <string name="gmrtd_status_reading_photo">Reading photo…</string>
+    <string name="gmrtd_status_reading_data_group">Reading data group %1$d…</string>
+    <string name="gmrtd_status_active_authentication">Active authentication…</string>
+    <string name="gmrtd_status_chip_authentication">Chip authentication…</string>
+    <string name="gmrtd_status_verifying_document">Verifying document…</string>
+    <string name="gmrtd_status_passive_authentication">Verifying passive authentication…</string>
+    <string name="gmrtd_status_finished">Finished.</string>
+    <string name="gmrtd_status_other">Reading chip…</string>
+
+    <!-- MrtdReadException.displayMessage. -->
+    <string name="gmrtd_error_nfc_not_supported">This device doesn\'t support NFC.</string>
+    <string name="gmrtd_error_nfc_disabled">NFC is turned off. Turn it on in Settings and try again.</string>
+    <string name="gmrtd_error_invalid_credential">The MRZ or CAN isn\'t valid. Check it and try again.</string>
+    <string name="gmrtd_error_unsupported_tag">This isn\'t a supported document.</string>
+    <string name="gmrtd_error_interrupted">Reading was interrupted. Hold the document still against the phone and try again.</string>
+    <string name="gmrtd_error_access_denied">Access denied. Check the MRZ or CAN.</string>
+    <string name="gmrtd_error_credential_not_usable">This document can\'t be read with the CAN. Use the MRZ instead.</string>
+    <string name="gmrtd_error_not_authentic">Document could not be verified.</string>
+    <string name="gmrtd_error_read_failed">Reading the document failed.</string>
+</resources>
