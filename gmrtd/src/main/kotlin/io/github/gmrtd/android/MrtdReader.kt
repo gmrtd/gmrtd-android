@@ -6,6 +6,7 @@ import android.nfc.Tag
 import android.nfc.tech.IsoDep
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -107,14 +108,22 @@ public class MrtdReader {
         onStatus: (MrtdReadStatus) -> Unit,
     ): MrtdReadResult = coroutineScope {
         val statuses = Channel<MrtdReadStatus>(Channel.UNLIMITED)
-        launch {
+        val forwarding = launch {
             for (status in statuses) onStatus(status)
         }
-        try {
-            ChipRead(connection, request) { statuses.trySend(it) }.run()
+        // A failure thrown straight out of this scope would cancel `forwarding` and drop the
+        // statuses it hasn't passed on yet, so it is held until they have all been delivered.
+        val outcome = try {
+            Result.success(ChipRead(connection, request) { statuses.trySend(it) }.run())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
         } finally {
             statuses.close()
         }
+        forwarding.join()
+        outcome.getOrThrow()
     }
 
     private companion object {
