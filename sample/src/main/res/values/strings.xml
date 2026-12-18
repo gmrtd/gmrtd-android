@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">gmrtd sample</string>
+    <string name="document_number">Document number</string>
+    <string name="date_of_birth">Date of birth (YYMMDD)</string>
+    <string name="date_of_expiry">Date of expiry (YYMMDD)</string>
+    <string name="can">CAN (ID cards; leave empty to use the fields above)</string>
+    <string name="read">Read document</string>
+    <string name="cancel">Cancel</string>
+    <string name="sample_document">Show sample document</string>
+    <string name="enter_credential">Enter the document number, date of birth and date of expiry, or a CAN.</string>
+    <string name="hold_document">Hold your document against the back of the phone.</string>
+    <string name="chip_detected">Document detected. Keep it still…</string>
+    <string name="cancelled">Cancelled.</string>
+    <string name="rejected">REJECTED: not verifiably authentic</string>
+</resources>

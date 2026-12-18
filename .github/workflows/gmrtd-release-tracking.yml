@@ -1,0 +1,116 @@
+name: gmrtd-release-tracking
+on:
+  # Fired by gmrtd's release workflow through the GitHub API (repository dispatch), with
+  # client_payload: { "version": "1.2.0" } (with or without a leading "v").
+  repository_dispatch:
+    types: [gmrtd-release]
+  # Manual runs from the Actions tab. Leave `version` blank for gmrtd's latest release.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "gmrtd version to pin (e.g. 1.2.0). Blank = gmrtd's latest release."
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  bump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A PAT, not the default GITHUB_TOKEN: PRs opened with the default token don't
+          # trigger other workflows (CI included), so the bump would merge untested.
+          token: ${{ secrets.RELEASE_TRACKING_PAT }}
+
+      - name: Resolve target gmrtd version
+        id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TRACKING_PAT }}
+          DISPATCH_VERSION: ${{ github.event.client_payload.version }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          raw="${DISPATCH_VERSION:-${INPUT_VERSION:-}}"
+          if [ -z "$raw" ]; then
+            raw=$(gh api repos/gmrtd/gmrtd/releases/latest --jq .tag_name)
+          fi
+          version="${raw#v}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Resolved version '$version' doesn't look like a semver tag" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check whether this version is already pinned
+        id: current
+        env:
+          VERSION: ${{ steps.resolve.outputs.version }}
+        run: |
+          set -euo pipefail
+          current=$(sed -nE 's/^gmrtdCoreVersion=(.+)$/\1/p' gradle.properties)
+          if [ "$current" = "$VERSION" ]; then
+            echo "already-current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "already-current=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download gmrtd.aar and compute its checksum
+        if: steps.current.outputs.already-current == 'false'
+        id: checksum
+        env:
+          VERSION: ${{ steps.resolve.outputs.version }}
+        run: |
+          set -euo pipefail
+          base="https://github.com/gmrtd/gmrtd/releases/download/v${VERSION}"
+          curl -sSL --fail --proto '=https' --tlsv1.2 -o gmrtd.aar "$base/gmrtd.aar"
+          curl -sSL --fail --proto '=https' --tlsv1.2 -o checksums.txt "$base/checksums.txt"
+          checksum=$(sha256sum gmrtd.aar | cut -d' ' -f1)
+          # checksums.txt comes from the same release job, so this catches a truncated or
+          # mismatched download, not a tampered release.
+          if ! grep -qxF "${checksum}  android/gmrtd.aar" checksums.txt; then
+            echo "::error::gmrtd.aar's SHA-256 ($checksum) isn't the one in the release's checksums.txt" >&2
+            exit 1
+          fi
+          rm gmrtd.aar checksums.txt
+          echo "checksum=$checksum" >> "$GITHUB_OUTPUT"
+
+      - name: Update pinned version and checksum
+        if: steps.current.outputs.already-current == 'false'
+        env:
+          VERSION: ${{ steps.resolve.outputs.version }}
+          CHECKSUM: ${{ steps.checksum.outputs.checksum }}
+        run: |
+          set -euo pipefail
+          sed -i -E "s/^gmrtdCoreVersion=.*/gmrtdCoreVersion=${VERSION}/" gradle.properties
+          sed -i -E "s/^gmrtdCoreSha256=.*/gmrtdCoreSha256=${CHECKSUM}/" gradle.properties
+          # A pattern that stopped matching would otherwise open a bump PR that changes nothing.
+          grep -qxF "gmrtdCoreVersion=${VERSION}" gradle.properties
+          grep -qxF "gmrtdCoreSha256=${CHECKSUM}" gradle.properties
+
+      - name: Open PR
+        if: steps.current.outputs.already-current == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TRACKING_PAT }}
+          VERSION: ${{ steps.resolve.outputs.version }}
+        run: |
+          set -euo pipefail
+          branch="gmrtd-release-tracking/v${VERSION}"
+
+          git config user.name "gmrtd-release-tracking[bot]"
+          git config user.email "gmrtd-release-tracking[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add gradle.properties
+          git commit -m "fix: bump gmrtd core to v${VERSION}"
+          git push --force origin "$branch"
+
+          existing=$(gh pr list --head "$branch" --state open --json number --jq 'length')
+          if [ "$existing" = "0" ]; then
+            gh pr create \
+              --title "fix: bump gmrtd core to v${VERSION}" \
+              --body "Bumps the embedded \`gmrtd\` core to [v${VERSION}](https://github.com/gmrtd/gmrtd/releases/tag/v${VERSION}) and updates the pinned \`gmrtd.aar\` checksum. Opened automatically by gmrtd-release-tracking; CI must pass before merging." \
+              --head "$branch" --base main
+          fi
