@@ -20,10 +20,12 @@ Until it's on Maven Central, publish it to your local Maven repository:
 
 and depend on it from your app:
 
+<!-- x-release-please-start-version -->
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("io.github.gmrtd:gmrtd-android:0.0.0") }
+dependencies { implementation("io.github.gmrtd:gmrtd-android:0.1.0") }
 ```
+<!-- x-release-please-end -->
 
 The library's manifest adds the `android.permission.NFC` permission. If your app can't work without NFC, also declare `<uses-feature android:name="android.hardware.nfc" android:required="true" />`, so Google Play only offers it to devices with NFC.
 
