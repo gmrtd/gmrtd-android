@@ -25,7 +25,7 @@ and depend on it from your app:
 <!-- x-release-please-start-version -->
 ```kotlin
 repositories { mavenLocal() }
-dependencies { implementation("io.github.gmrtd:gmrtd-android:0.1.1") }
+dependencies { implementation("io.github.gmrtd:gmrtd-android:0.1.2") }
 ```
 <!-- x-release-please-end -->
 
