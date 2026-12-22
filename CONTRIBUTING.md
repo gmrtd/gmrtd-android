@@ -16,6 +16,8 @@ cd gmrtd-android
 
 CI runs the same two commands (`.github/workflows/ci.yml`).
 
+To try a change in an app before it's released, publish it to your local Maven repository with `./gradlew :gmrtd:publishToMavenLocal`, and add `mavenLocal()` to the app's repositories. Releases are published to Maven Central by `release-please.yml` when a release PR is merged.
+
 ## Making changes
 
 - Keep this library a thin, well-documented wrapper around gmrtd. Logic that belongs in reading or verifying documents goes in [gmrtd](https://github.com/gmrtd/gmrtd) itself.

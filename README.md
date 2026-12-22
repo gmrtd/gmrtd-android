@@ -4,7 +4,7 @@
 
 Android library for [gmrtd](https://github.com/gmrtd/gmrtd): it reads and verifies ICAO 9303 electronic travel documents (ePassports and eID cards) over NFC. It drives Android's NFC reader mode through the whole read: PACE or BAC access control, data group reading, and Active, Chip and Passive Authentication. The work itself is done by gmrtd's Go library, embedded from its release AAR. This is the Android counterpart of [GmrtdKit](https://github.com/gmrtd/gmrtd-ios) for iOS.
 
-> **Pre-release.** The API may still change, and the library isn't published to Maven Central yet.
+> **Pre-release.** The API may still change before 1.0.
 
 ## Requirements
 
@@ -14,17 +14,10 @@ Android library for [gmrtd](https://github.com/gmrtd/gmrtd): it reads and verifi
 
 ## Installation
 
-Until it's on Maven Central, publish it to your local Maven repository:
-
-```sh
-./gradlew :gmrtd:publishToMavenLocal
-```
-
-and depend on it from your app:
+It's published to Maven Central:
 
 <!-- x-release-please-start-version -->
 ```kotlin
-repositories { mavenLocal() }
 dependencies { implementation("io.github.gmrtd:gmrtd-android:0.1.6") }
 ```
 <!-- x-release-please-end -->

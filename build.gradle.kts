@@ -5,4 +5,5 @@ plugins {
     // here only pins the Kotlin version it uses.
     alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.serialization) apply false
+    alias(libs.plugins.maven.publish) apply false
 }
