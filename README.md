@@ -18,7 +18,7 @@ It's published to Maven Central:
 
 <!-- x-release-please-start-version -->
 ```kotlin
-dependencies { implementation("io.github.gmrtd:gmrtd-android:0.1.6") }
+dependencies { implementation("io.github.gmrtd:gmrtd-android:0.2.0") }
 ```
 <!-- x-release-please-end -->
 

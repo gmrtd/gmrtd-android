@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/gmrtd/gmrtd-android/compare/v0.1.6...v0.2.0) (2026-12-24)
+
+
+### Features
+
+* publish releases to Maven Central ([#15](https://github.com/gmrtd/gmrtd-android/issues/15)) ([3780f7c](https://github.com/gmrtd/gmrtd-android/commit/3780f7c6834b814373a0508a9f31347f125922d002b6d09b494f27bbf46f3a5d))
+
 ## [0.1.6](https://github.com/gmrtd/gmrtd-android/compare/v0.1.5...v0.1.6) (2026-12-24)
 
 
