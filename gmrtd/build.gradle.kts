@@ -1,3 +1,6 @@
+import com.vanniktech.maven.publish.AndroidSingleVariantLibrary
+import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SourcesJar
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -7,7 +10,7 @@ import javax.inject.Inject
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.serialization)
-    `maven-publish`
+    alias(libs.plugins.maven.publish)
 }
 
 val gmrtdCoreVersion: String = providers.gradleProperty("gmrtdCoreVersion").get()
@@ -45,34 +48,53 @@ android {
         }
     }
 
-    publishing {
-        singleVariant("release") {
-            withSourcesJar()
-        }
-    }
 }
 
-// `./gradlew :gmrtd:publishToMavenLocal` publishes io.github.gmrtd:gmrtd-android for local use.
-// Maven Central also needs signing and a developers section, which aren't set up yet.
-publishing {
-    publications {
-        register<MavenPublication>("release") {
-            artifactId = "gmrtd-android"
-            afterEvaluate { from(components["release"]) }
-            pom {
-                name = "gmrtd-android"
-                description = "Android library for reading and verifying ICAO 9303 electronic travel documents over NFC, built on gmrtd."
-                url = "https://github.com/gmrtd/gmrtd-android"
-                licenses {
-                    license {
-                        name = "MIT License"
-                        url = "https://opensource.org/licenses/MIT"
-                    }
-                }
-                scm {
-                    url = "https://github.com/gmrtd/gmrtd-android"
-                }
+// Releases are published to Maven Central by release-please.yml, signed with the key in its
+// `maven-central` environment. Without signing credentials (`signingInMemoryKey`), the build
+// still publishes unsigned, so `./gradlew :gmrtd:publishToMavenLocal` works on any machine.
+mavenPublishing {
+    publishToMavenCentral()
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) {
+        signAllPublications()
+    }
+    coordinates("io.github.gmrtd", "gmrtd-android", version.toString())
+    // The javadoc jar is empty, as Maven Central allows: the API is documented in the sources jar
+    // and the README.
+    configure(
+        AndroidSingleVariantLibrary(
+            javadocJar = JavadocJar.Empty(),
+            sourcesJar = SourcesJar.Sources(),
+            variant = "release",
+        ),
+    )
+    pom {
+        name = "gmrtd-android"
+        description = "Android library for reading and verifying ICAO 9303 electronic travel documents over NFC, built on gmrtd."
+        inceptionYear = "2026"
+        url = "https://github.com/gmrtd/gmrtd-android"
+        licenses {
+            license {
+                name = "MIT License"
+                url = "https://opensource.org/licenses/MIT"
+                distribution = "repo"
             }
+        }
+        developers {
+            developer {
+                id = "gmrtd"
+                name = "gmrtd"
+                url = "https://github.com/gmrtd"
+            }
+        }
+        scm {
+            url = "https://github.com/gmrtd/gmrtd-android"
+            connection = "scm:git:https://github.com/gmrtd/gmrtd-android.git"
+            developerConnection = "scm:git:ssh://git@github.com/gmrtd/gmrtd-android.git"
+        }
+        issueManagement {
+            system = "GitHub"
+            url = "https://github.com/gmrtd/gmrtd-android/issues"
         }
     }
 }
