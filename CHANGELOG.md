@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.6](https://github.com/gmrtd/gmrtd-android/compare/v0.1.5...v0.1.6) (2026-12-24)
+
+
+### Bug Fixes
+
+* bump gmrtd core to v1.14.0 ([#20](https://github.com/gmrtd/gmrtd-android/issues/20)) ([63a0fc2](https://github.com/gmrtd/gmrtd-android/commit/63a0fc242b9f1dcbca2c50c54e374c81e45679b4278662515a7d5125c2acf76a))
+
 ## [0.1.5](https://github.com/gmrtd/gmrtd-android/compare/v0.1.4...v0.1.5) (2026-12-23)
 
 
