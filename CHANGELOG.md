@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.0](https://github.com/gmrtd/gmrtd-android/compare/v0.2.1...v0.3.0) (2026-12-30)
+
+
+### Features
+
+* report compromised signing keys and allow opting out ([#28](https://github.com/gmrtd/gmrtd-android/issues/28)) ([b15e0c0](https://github.com/gmrtd/gmrtd-android/commit/b15e0c01a731f7381917ce42268eba7f07d8977b7d50429d2557e319938059aa))
+
+
+### Bug Fixes
+
+* bump gmrtd core to v1.16.0 ([#26](https://github.com/gmrtd/gmrtd-android/issues/26)) ([0203281](https://github.com/gmrtd/gmrtd-android/commit/0203281590efcfcf01dd7f60c7f074493d797e3ca6f1896848bb2726a3edd459))
+
 ## [0.2.1](https://github.com/gmrtd/gmrtd-android/compare/v0.2.0...v0.2.1) (2026-12-25)
 
 
