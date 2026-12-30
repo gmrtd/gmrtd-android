@@ -12,8 +12,15 @@ class MrtdReadOptionsTest {
         val options = MrtdReadOptions()
 
         assertEquals(
-            listOf(false, false, false, false, false),
-            listOf(options.skipPace, options.allowBacFallbackOnPaceError, options.requireAuthenticDocument, options.skipImages, options.extendedLength),
+            listOf(false, false, false, false, false, false),
+            listOf(
+                options.skipPace,
+                options.allowBacFallbackOnPaceError,
+                options.requireAuthenticDocument,
+                options.skipImages,
+                options.extendedLength,
+                options.allowCompromisedKeys,
+            ),
         )
         assertNull(options.aaChallenge)
     }

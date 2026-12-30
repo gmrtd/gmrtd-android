@@ -23,6 +23,7 @@ internal class ReadRequest private constructor(
         if (options.skipPace) reader.skipPace()
         if (options.allowBacFallbackOnPaceError) reader.allowBacFallbackOnPaceError()
         if (options.requireAuthenticDocument) reader.requireAuthenticDocument()
+        if (options.allowCompromisedKeys) reader.allowCompromisedKeys()
         if (options.skipImages) reader.skipImages()
         // Always bound, so the same challenge can be passed back in when the CBOR is verified.
         reader.withAAChallenge(aaChallenge)

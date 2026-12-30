@@ -78,6 +78,33 @@ internal object PassiveAuthStatusSerializer : OpenStringEnumSerializer<PassiveAu
     PassiveAuthStatus::Other,
 )
 
+internal object CompromisedKeyStatusSerializer : OpenStringEnumSerializer<CompromisedKeyStatus>(
+    "CompromisedKeyStatus",
+    {
+        listOf(
+            CompromisedKeyStatus.NotListed,
+            CompromisedKeyStatus.PossibleMatch,
+            CompromisedKeyStatus.Compromised,
+        )
+    },
+    { it.raw },
+    CompromisedKeyStatus::Other,
+)
+
+internal object CompromisedKeyMatchedBySerializer : OpenStringEnumSerializer<CompromisedKeyMatchedBy>(
+    "CompromisedKeyMatchedBy",
+    {
+        listOf(
+            CompromisedKeyMatchedBy.PublicKey,
+            CompromisedKeyMatchedBy.IssuerAndSerial,
+            CompromisedKeyMatchedBy.CountryAndSerial,
+            CompromisedKeyMatchedBy.ClosePrimes,
+        )
+    },
+    { it.raw },
+    CompromisedKeyMatchedBy::Other,
+)
+
 internal object CertificateRoleSerializer : OpenStringEnumSerializer<CertificateRole>(
     "CertificateRole",
     { listOf(CertificateRole.DocumentSigner, CertificateRole.Csca, CertificateRole.CscaLink) },

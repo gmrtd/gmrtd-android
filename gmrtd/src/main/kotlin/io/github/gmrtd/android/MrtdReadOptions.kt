@@ -36,6 +36,13 @@ public class MrtdReadOptions @JvmOverloads constructor(
      */
     public val extendedLength: Boolean = false,
     aaChallenge: ByteArray? = null,
+    /**
+     * Accepts documents signed with a key that is known to be compromised. Anyone may have forged
+     * such a document, so by default Passive Authentication fails for it. The match is reported
+     * either way, in [PassiveAuthSummary.compromisedKeyCheck]: an app that sets this must check
+     * it, since [DocumentSummary.dataTrusted] can then be `true` for a forgery.
+     */
+    public val allowCompromisedKeys: Boolean = false,
 ) {
     /**
      * The 8-byte Active Authentication challenge (RND.IFD) to bind this read to.
