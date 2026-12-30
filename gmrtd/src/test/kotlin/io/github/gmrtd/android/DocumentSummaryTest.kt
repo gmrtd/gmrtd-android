@@ -58,6 +58,63 @@ class DocumentSummaryTest {
     }
 
     @Test
+    fun compromisedKeyCheckDecodesItsMatches() {
+        val check = passiveAuth(
+            """
+            {"status":"FAILED","compromisedKeyCheck":{"status":"COMPROMISED","listUpdated":"2026-12-30","matches":[
+              {"status":"COMPROMISED","matchedBy":"publicKey","fingerprintSha256":"AB","entry":
+               {"country":"UT","issuer":"CN=CSCA, C=UT","issuerDer":"MAA=","serialNumber":"01","publicKeySha256":"CD",
+                "certificateSha256":"EF","notBefore":"2020-01-01","notAfter":"2030-01-01","reason":"keyCompromise","summary":"Weak key",
+                "sources":[{"type":"researcher","name":"Researcher","url":"https://example.com","published":"2026-12-28","retrieved":"2026-12-30"}],
+                "verification":[{"check":"closePrimes","result":"confirmed","detail":"Recomputed","date":"2026-12-30"}],"added":"2026-12-30"}},
+              {"status":"COMPROMISED","matchedBy":"closePrimes","fingerprintSha256":"12"}]}}
+            """,
+        )!!.compromisedKeyCheck!!
+
+        assertEquals(CompromisedKeyStatus.Compromised, check.status)
+        assertEquals("2026-12-30", check.listUpdated)
+        val (listed, closePrimes) = check.matches!!
+        assertEquals(CompromisedKeyMatchedBy.PublicKey, listed.matchedBy)
+        assertEquals("AB", listed.fingerprintSha256)
+        assertEquals("01", listed.entry!!.serialNumber)
+        assertEquals("Weak key", listed.entry.summary)
+        assertEquals("Researcher", listed.entry.sources!!.single().name)
+        assertEquals("confirmed", listed.entry.verification!!.single().result)
+        assertEquals(CompromisedKeyMatchedBy.ClosePrimes, closePrimes.matchedBy)
+        assertNull(closePrimes.entry)
+    }
+
+    @Test
+    fun compromisedKeyEnumsDecodeKnownAndUnknownValues() {
+        val statuses = mapOf(
+            "NOT_LISTED" to CompromisedKeyStatus.NotListed,
+            "POSSIBLE_MATCH" to CompromisedKeyStatus.PossibleMatch,
+            "COMPROMISED" to CompromisedKeyStatus.Compromised,
+            "SOMETHING_NEW" to CompromisedKeyStatus.Other("SOMETHING_NEW"),
+        )
+        for ((raw, expected) in statuses) {
+            assertEquals(raw, expected, passiveAuth("""{"status":"FAILED","compromisedKeyCheck":{"status":"$raw"}}""")!!.compromisedKeyCheck!!.status)
+        }
+        val matchedBy = mapOf(
+            "publicKey" to CompromisedKeyMatchedBy.PublicKey,
+            "issuerAndSerial" to CompromisedKeyMatchedBy.IssuerAndSerial,
+            "countryAndSerial" to CompromisedKeyMatchedBy.CountryAndSerial,
+            "closePrimes" to CompromisedKeyMatchedBy.ClosePrimes,
+            "somethingNew" to CompromisedKeyMatchedBy.Other("somethingNew"),
+        )
+        for ((raw, expected) in matchedBy) {
+            val json = """{"status":"FAILED","compromisedKeyCheck":{"status":"COMPROMISED","matches":[{"status":"COMPROMISED","matchedBy":"$raw"}]}}"""
+            assertEquals(raw, expected, passiveAuth(json)!!.compromisedKeyCheck!!.matches!!.single().matchedBy)
+        }
+    }
+
+    @Test
+    fun summaryWithoutCompromisedKeyCheckDecodes() {
+        // Summaries from gmrtd releases before 1.16.0 have no compromisedKeyCheck.
+        assertNull(passiveAuth("""{"status":"VERIFIED"}""")!!.compromisedKeyCheck)
+    }
+
+    @Test
     fun summaryWithoutPassiveAuthDecodes() {
         // Summaries from gmrtd releases before 1.4.0 have no passiveAuth.
         assertNull(decode("""{"dataTrusted":false,"chipAuthenticity":0}""").passiveAuth)

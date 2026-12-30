@@ -95,6 +95,20 @@ summary.passiveAuth?.sod?.chain?.forEach { certificate ->
 
 When `sod.verified` is false, `chain` only holds the document signer certificate embedded in the document. It's chip-supplied and **unverified**: show it as "claims to be signed by", never as trusted. `expired` is informational: verification is at the time of signing, so expired certificates are normal for older documents.
 
+### Compromised signing keys
+
+gmrtd knows of document signer keys that have been compromised, so that anyone can sign with them. By default Passive Authentication fails for a document signed with one. `summary.passiveAuth.compromisedKeyCheck` says so: its `status` is `Compromised`, `PossibleMatch` (only the country and serial number match) or `NotListed` (which doesn't mean that a certificate hasn't been revoked), and each of its `matches` has the reason, the source and how gmrtd verified it.
+
+A flagged document is not necessarily forged. Its holder may have a genuine one and should be offered another form of verification.
+
+```kotlin
+catch (e: MrtdReadException.NotAuthentic) {
+    if (e.summary?.passiveAuth?.compromisedKeyCheck?.status == CompromisedKeyStatus.Compromised) offerManualCheck()
+}
+```
+
+To accept these documents, set `allowCompromisedKeys` in `MrtdReadOptions`, and pass it to `DocumentJsonRegenerator.regenerate` too. **Then check `compromisedKeyCheck` yourself**: `dataTrusted` can be true for a document that anyone could have made. See [gmrtd's README](https://github.com/gmrtd/gmrtd#compromised-signing-keys) for how the check works.
+
 ### Locating and validating an MRZ (e.g. from OCR)
 
 ```kotlin

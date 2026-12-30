@@ -1,6 +1,7 @@
 package io.github.gmrtd.android
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CompletableDeferred
@@ -62,6 +63,27 @@ class MrtdReaderTest {
         // Nothing reaches the chip after the failed exchange.
         assertEquals(0x84.toByte(), chip.sent.last()[1])
         assertTrue(chip.closed)
+    }
+
+    @Test
+    fun everyOptionReachesGmrtd() = runBlocking {
+        val statuses = CopyOnWriteArrayList<MrtdReadStatus>()
+        val options = MrtdReadOptions(
+            skipPace = true,
+            allowBacFallbackOnPaceError = true,
+            requireAuthenticDocument = true,
+            skipImages = true,
+            extendedLength = true,
+            aaChallenge = ByteArray(8) { 0x42 },
+            allowCompromisedKeys = true,
+        )
+
+        readFailure<MrtdReadException.AccessDenied> {
+            MrtdReader().read(ScriptedChip.refusingBac(), mrz, options) { statuses.add(it) }
+        }
+
+        // skipPace: gmrtd goes straight from EF.CardAccess to BAC.
+        assertEquals(listOf(MrtdReadStatus.Connecting, MrtdReadStatus.ReadingCardAccess, MrtdReadStatus.Bac), statuses.toList())
     }
 
     @Test

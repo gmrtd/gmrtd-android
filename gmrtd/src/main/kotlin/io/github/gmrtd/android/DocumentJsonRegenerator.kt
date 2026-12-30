@@ -46,6 +46,9 @@ public object DocumentJsonRegenerator {
      *   [DocumentSummary.chipAuthenticity] therefore only reports Active Authentication bound to
      *   [aaChallenge]. Set `true` only for evidence from a trusted reader, never for CBOR
      *   received from elsewhere.
+     * @param allowCompromisedKeys accepts documents signed with a key that is known to be
+     *   compromised, as [MrtdReadOptions.allowCompromisedKeys] does for a read. Check
+     *   [PassiveAuthSummary.compromisedKeyCheck] if you set it.
      * @throws DocumentJsonRegenerationException if verification fails.
      */
     @JvmStatic
@@ -56,11 +59,13 @@ public object DocumentJsonRegenerator {
         cbor: ByteArray,
         aaChallenge: ByteArray? = null,
         trustedSource: Boolean = false,
+        allowCompromisedKeys: Boolean = false,
     ): RegeneratedDocument = GmrtdRuntime.serialized {
         val document = try {
             var verifier = Mobile.newVerifier()
             if (aaChallenge != null) verifier = verifier.withAAChallenge(aaChallenge)
             if (trustedSource) verifier = verifier.withTrustedSource()
+            if (allowCompromisedKeys) verifier = verifier.withCompromisedKeysAllowed()
             verifier.verify(cbor)
         } catch (e: Exception) {
             throw DocumentJsonRegenerationException.VerificationFailed(e.message, e)

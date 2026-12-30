@@ -51,6 +51,136 @@ public data class PassiveAuthSummary internal constructor(
     public val sod: SignedObjectTrust? = null,
     /** `null` when the document has no EF.CardSecurity. */
     public val cardSecurity: SignedObjectTrust? = null,
+    /**
+     * Whether the document was signed with a key that is known to be compromised, in which case
+     * anyone may have signed it, even if [sod] is verified. `null` when no certificate chain
+     * verified, or for summaries from gmrtd releases before 1.16.0.
+     */
+    public val compromisedKeyCheck: CompromisedKeyCheck? = null,
+)
+
+/**
+ * The outcome of checking the verified certificate chains for compromised keys (gmrtd's
+ * `compromisedkeys.Result`).
+ *
+ * A flagged document is not necessarily forged: its holder may have a genuine one, and should be
+ * offered another form of verification.
+ */
+@Serializable
+@ConsistentCopyVisibility
+public data class CompromisedKeyCheck internal constructor(
+    public val status: CompromisedKeyStatus,
+    /** The date of gmrtd's list (YYYY-MM-DD). Later compromises are not in it. */
+    public val listUpdated: String? = null,
+    public val matches: List<CompromisedKeyMatch>? = null,
+)
+
+/** gmrtd's `compromisedkeys.Status`. */
+@Serializable(with = CompromisedKeyStatusSerializer::class)
+public sealed class CompromisedKeyStatus {
+    /** The value in gmrtd's JSON, e.g. `NOT_LISTED`. */
+    public abstract val raw: String
+
+    /** Nothing matched. This doesn't mean that a certificate hasn't been revoked. */
+    public data object NotListed : CompromisedKeyStatus() {
+        override val raw: String get() = "NOT_LISTED"
+    }
+
+    /** Only the country and serial number match an entry, which can be a coincidence. */
+    public data object PossibleMatch : CompromisedKeyStatus() {
+        override val raw: String get() = "POSSIBLE_MATCH"
+    }
+
+    public data object Compromised : CompromisedKeyStatus() {
+        override val raw: String get() = "COMPROMISED"
+    }
+
+    /** A value from a newer gmrtd than this library knows about. */
+    public data class Other(override val raw: String) : CompromisedKeyStatus()
+}
+
+/** What identified a certificate in a [CompromisedKeyMatch] (gmrtd's `compromisedkeys.MatchedBy`). */
+@Serializable(with = CompromisedKeyMatchedBySerializer::class)
+public sealed class CompromisedKeyMatchedBy {
+    /** The value in gmrtd's JSON, e.g. `publicKey`. */
+    public abstract val raw: String
+
+    public data object PublicKey : CompromisedKeyMatchedBy() {
+        override val raw: String get() = "publicKey"
+    }
+
+    public data object IssuerAndSerial : CompromisedKeyMatchedBy() {
+        override val raw: String get() = "issuerAndSerial"
+    }
+
+    public data object CountryAndSerial : CompromisedKeyMatchedBy() {
+        override val raw: String get() = "countryAndSerial"
+    }
+
+    /** Not listed, but the RSA key's primes are so close that anyone can calculate its private key. */
+    public data object ClosePrimes : CompromisedKeyMatchedBy() {
+        override val raw: String get() = "closePrimes"
+    }
+
+    /** A value from a newer gmrtd than this library knows about. */
+    public data class Other(override val raw: String) : CompromisedKeyMatchedBy()
+}
+
+/** A certificate that matched (gmrtd's `compromisedkeys.Match`). */
+@Serializable
+@ConsistentCopyVisibility
+public data class CompromisedKeyMatch internal constructor(
+    public val status: CompromisedKeyStatus,
+    public val matchedBy: CompromisedKeyMatchedBy,
+    /** The same value as [TrustChainCertificate.fingerprintSha256]. */
+    public val fingerprintSha256: String? = null,
+    /** `null` for [CompromisedKeyMatchedBy.ClosePrimes]. */
+    public val entry: CompromisedKeyEntry? = null,
+)
+
+/**
+ * An entry in gmrtd's list of compromised keys, with the source of the claim and how gmrtd verified
+ * it (gmrtd's `compromisedkeys.Entry`, without the encoded issuer name it uses for matching). Dates
+ * are YYYY-MM-DD; the serial number and hashes are hex.
+ */
+@Serializable
+@ConsistentCopyVisibility
+public data class CompromisedKeyEntry internal constructor(
+    /** Alpha-2 code. */
+    public val country: String? = null,
+    public val issuer: String? = null,
+    public val serialNumber: String? = null,
+    public val publicKeySha256: String? = null,
+    public val certificateSha256: String? = null,
+    public val notBefore: String? = null,
+    public val notAfter: String? = null,
+    public val reason: String? = null,
+    /** The reason in words (English). */
+    public val summary: String? = null,
+    public val sources: List<CompromisedKeySource>? = null,
+    public val verification: List<CompromisedKeyVerification>? = null,
+    public val added: String? = null,
+)
+
+/** Where the claim that a key is compromised came from (gmrtd's `compromisedkeys.Source`). */
+@Serializable
+@ConsistentCopyVisibility
+public data class CompromisedKeySource internal constructor(
+    public val type: String? = null,
+    public val name: String? = null,
+    public val url: String? = null,
+    public val published: String? = null,
+    public val retrieved: String? = null,
+)
+
+/** A check gmrtd made before listing a key (gmrtd's `compromisedkeys.Verification`). */
+@Serializable
+@ConsistentCopyVisibility
+public data class CompromisedKeyVerification internal constructor(
+    public val check: String? = null,
+    public val result: String? = null,
+    public val detail: String? = null,
+    public val date: String? = null,
 )
 
 @Serializable(with = PassiveAuthStatusSerializer::class)

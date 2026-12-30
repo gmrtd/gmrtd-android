@@ -122,6 +122,15 @@ class GmrtdCoreTest {
     }
 
     @Test
+    fun allowingCompromisedKeysDoesNotAcceptAnUnverifiedDocument() {
+        val summary = DocumentJsonRegenerator.regenerate(SampleDocument.load().cbor!!, allowCompromisedKeys = true).summary
+
+        assertFalse(summary.dataTrusted)
+        // The sample's chain doesn't verify, so there is nothing to check.
+        assertEquals(null, summary.passiveAuth!!.compromisedKeyCheck)
+    }
+
+    @Test
     fun regenerationRejectsGarbage() {
         assertThrows(DocumentJsonRegenerationException.VerificationFailed::class.java) {
             DocumentJsonRegenerator.regenerate(byteArrayOf(1, 2, 3))
